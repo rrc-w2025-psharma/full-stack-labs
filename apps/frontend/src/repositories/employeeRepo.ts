@@ -25,12 +25,14 @@ export const employeeRepo = {
 
   async createEmployee(
     employee: Employee,
-    departmentName: string
+    departmentName: string,
+    token: string
   ): Promise<CreateEmployeeResult> {
     const response = await fetch(`${API_URL}/api/employees`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({ employee, departmentName }),
     });

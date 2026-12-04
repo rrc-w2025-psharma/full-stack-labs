@@ -1,3 +1,5 @@
+import { Show } from "@clerk/react";
+import { SignInPrompt } from "./SignInPrompt";
 import { useEffect, useState } from "react";
 import { organizationRepo } from "../repositories/organizationRepo";
 import { AddRoleForm } from "./AddRoleForm";
@@ -51,7 +53,13 @@ export function Organization() {
         ))}
       </div>
 
-      <AddRoleForm onAddRole={() => void refreshRoles()} />
+      <Show when="signed-in">
+        <AddRoleForm onAddRole={() => void refreshRoles()} />
+      </Show>
+
+      <Show when="signed-out">
+        <SignInPrompt />
+      </Show>
     </main>
   );
 }

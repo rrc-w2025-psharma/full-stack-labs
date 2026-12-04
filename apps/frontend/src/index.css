@@ -82,3 +82,17 @@ nav {
 nav a {
     margin-right: 16px;
 }
+.sign-in-prompt {
+    max-width: 500px;
+    margin: 24px auto;
+    padding: 24px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.sign-in-prompt button {
+    padding: 8px 20px;
+    cursor: pointer;
+}

@@ -1,3 +1,4 @@
+import { useAuth } from "@clerk/react";
 import type { FormEvent } from "react";
 import { useFormInput } from "../hooks/useFormInput";
 import { organizationService } from "../services/organizationService";
@@ -7,6 +8,7 @@ interface AddRoleFormProps {
 }
 
 export function AddRoleForm({ onAddRole }: AddRoleFormProps) {
+    const { getToken } = useAuth();
     const firstName = useFormInput();
     const lastName = useFormInput();
     const role = useFormInput();
@@ -15,11 +17,18 @@ export function AddRoleForm({ onAddRole }: AddRoleFormProps) {
         event.preventDefault();
 
         try {
+            const token = await getToken();
+
+            if (!token) {
+                role.validate(() => ["Please sign in again."]);
+                return;
+            }
+
             const result = await organizationService.createRole({
                 firstName: firstName.value,
                 lastName: lastName.value,
                 role: role.value,
-            });
+            }, token);
 
             firstName.validate(() => result.errors.firstName);
             lastName.validate(() => result.errors.lastName);

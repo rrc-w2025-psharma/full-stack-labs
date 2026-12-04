@@ -6,9 +6,12 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "vercel-build": "prisma generate && prisma migrate deploy && prisma db seed && npm run build",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@clerk/express": "^2.1.103",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "cors": "^2.8.6",

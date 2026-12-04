@@ -1,3 +1,4 @@
+import { useAuth } from "@clerk/react";
 import type { FormEvent } from "react";
 import type { Department } from "../types/Employee";
 import { useFormInput } from "../hooks/useFormInput";
@@ -12,6 +13,7 @@ export function AddEmployeeForm({
     departments,
     onAddEmployee,
 }: AddEmployeeFormProps) {
+    const { getToken } = useAuth();
     const firstName = useFormInput();
     const departmentName = useFormInput();
 
@@ -19,9 +21,17 @@ export function AddEmployeeForm({
         event.preventDefault();
 
         try {
+            const token = await getToken();
+
+            if (!token) {
+                firstName.validate(() => ["Please sign in again."]);
+                return;
+            }
+
             const result = await employeeService.createEmployee(
                 { firstName: firstName.value },
-                departmentName.value
+                departmentName.value,
+                token
             );
 
             firstName.validate(() => result.errors.firstName);

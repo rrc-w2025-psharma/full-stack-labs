@@ -23,11 +23,12 @@ export const organizationRepo = {
     return response.json();
   },
 
-  async createRole(person: Role): Promise<CreateRoleResult> {
+  async createRole(person: Role, token: string): Promise<CreateRoleResult> {
     const response = await fetch(`${API_URL}/api/roles`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(person),
     });
