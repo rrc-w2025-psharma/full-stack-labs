@@ -73,3 +73,23 @@ export default defineConfig([
 ])
 
 ```
+
+---
+
+## Lab 5.2 – TanStack Query
+
+### 1. What change did I want to make?
+
+I wanted to change the way my application gets data from the backend. Before this lab, I was using useEffect and useState to fetch and store the employees and organization roles. I wanted to make this process simpler and avoid fetching the same data again when it was not really needed.
+
+### 2. What tools did I use?
+
+For this lab, I used TanStack Query. I installed the package in my frontend and set up a QueryClientProvider in my main file. I then used useQuery to get the data from the backend. I also used cache invalidation so that the lists update whenever a new employee or role is added.
+
+### 3. How does this change affect the user experience?
+
+The application can now reuse data that has already been loaded instead of making unnecessary requests to the backend. I also added loading messages so users know when the data is being fetched. When a user adds a new employee or role, the list updates automatically without them having to refresh the page themselves.
+
+### 4. How does this change affect my understanding of the app?
+
+Before doing this lab, I mostly thought that useEffect and useState were enough to manage data in React. After using TanStack Query, I learned that there are other ways to handle data coming from a backend. It also helped me understand how caching works and how using an external library can make the code simpler.

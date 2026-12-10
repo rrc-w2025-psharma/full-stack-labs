@@ -1,73 +1,62 @@
-import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Routes, Route } from "react-router-dom";
 
 import { Layout } from "./components/Layout";
 import { Employees } from "./components/Employees";
 import { Organization } from "./components/Organization";
-
 import { employeeRepo } from "./repositories/employeeRepo";
-import type { Department } from "./types/Employee";
 
 function App() {
-  const [departments, setDepartments] = useState<Department[]>([]);
-  const [error, setError] = useState("");
+  const queryClient = useQueryClient();
 
-  async function refreshEmployees() {
-    try {
-      const data = await employeeRepo.getDepartments();
-      setDepartments(data);
-      setError("");
-    } catch (error) {
-      console.error("Failed to load employees:", error);
-      setError("Unable to load employees from the server.");
-    }
+  const {
+    data: departments = [],
+    isPending,
+    isError,
+  } = useQuery({
+    queryKey: ["departments"],
+    queryFn: () => employeeRepo.getDepartments(),
+  });
+
+  function refreshEmployees() {
+    void queryClient.invalidateQueries({
+      queryKey: ["departments"],
+    });
   }
 
-  useEffect(() => {
-    void employeeRepo.getDepartments()
-      .then((data) => {
-        setDepartments(data);
-        setError("");
-      })
-      .catch((error: unknown) => {
-        console.error("Failed to load employees:", error);
-        setError("Unable to load employees from the server.");
-      });
-  }, []);
+  const employeesPage = (
+    <>
+      {isPending && <p>Loading employees...</p>}
+
+      {isError && (
+        <p role="alert">
+          Unable to load employees from the server.
+        </p>
+      )}
+
+      <Employees
+        departments={departments}
+        onAddEmployee={refreshEmployees}
+      />
+    </>
+  );
 
   return (
-    <>
-      {error && <p role="alert">{error}</p>}
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={employeesPage} />
 
-      <Routes>
-        <Route element={<Layout />}>
-          <Route
-            index
-            element={
-              <Employees
-                departments={departments}
-                onAddEmployee={() => void refreshEmployees()}
-              />
-            }
-          />
+        <Route
+          path="/employees"
+          element={employeesPage}
+        />
 
-          <Route
-            path="/employees"
-            element={
-              <Employees
-                departments={departments}
-                onAddEmployee={() => void refreshEmployees()}
-              />
-            }
-          />
-
-          <Route
-            path="/organization"
-            element={<Organization />}
-          />
-        </Route>
-      </Routes>
-    </>
+        <Route
+          path="/organization"
+          element={<Organization />}
+        />
+      </Route>
+    </Routes>
   );
 }
 

@@ -1,42 +1,38 @@
 import { Show } from "@clerk/react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SignInPrompt } from "./SignInPrompt";
-import { useEffect, useState } from "react";
 import { organizationRepo } from "../repositories/organizationRepo";
 import { AddRoleForm } from "./AddRoleForm";
-import type { Role } from "../types/Role";
 
 export function Organization() {
-  const [roles, setRoles] = useState<Role[]>([]);
-  const [error, setError] = useState("");
+  const queryClient = useQueryClient();
 
-  async function refreshRoles() {
-    try {
-      const data = await organizationRepo.getRoles();
-      setRoles(data);
-      setError("");
-    } catch (error) {
-      console.error("Failed to load roles:", error);
-      setError("Unable to load organization roles.");
-    }
+  const {
+    data: roles = [],
+    isPending,
+    isError,
+  } = useQuery({
+    queryKey: ["roles"],
+    queryFn: () => organizationRepo.getRoles(),
+  });
+
+  function refreshRoles() {
+    void queryClient.invalidateQueries({
+      queryKey: ["roles"],
+    });
   }
-
-  useEffect(() => {
-    void organizationRepo.getRoles()
-      .then((data) => {
-        setRoles(data);
-        setError("");
-      })
-      .catch((error: unknown) => {
-        console.error("Failed to load roles:", error);
-        setError("Unable to load organization roles.");
-      });
-  }, []);
 
   return (
     <main className="organization">
       <h2>Organization</h2>
 
-      {error && <p role="alert">{error}</p>}
+      {isPending && <p>Loading organization roles...</p>}
+
+      {isError && (
+        <p role="alert">
+          Unable to load organization roles.
+        </p>
+      )}
 
       <div className="organization-list">
         {roles.map((person) => (
@@ -54,7 +50,7 @@ export function Organization() {
       </div>
 
       <Show when="signed-in">
-        <AddRoleForm onAddRole={() => void refreshRoles()} />
+        <AddRoleForm onAddRole={refreshRoles} />
       </Show>
 
       <Show when="signed-out">
